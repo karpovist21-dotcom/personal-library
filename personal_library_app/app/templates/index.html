@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Личная библиотека</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root{
+    --bg:#f5f7fb;
+    --card:#ffffff;
+    --shadow:0 12px 30px rgba(0,0,0,.08);
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);
+}
+
+.navbar{
+    background:white;
+    border-bottom:1px solid #ececec;
+}
+
+.book-card{
+    border:none;
+    border-radius:22px;
+    background:var(--card);
+    box-shadow:var(--shadow);
+    transition:.25s;
+    overflow:hidden;
+}
+
+.book-card:hover{
+    transform:translateY(-6px);
+}
+
+.card-img-top {
+    height: 320px;       /* Фиксированная высота для всех обложек */
+    object-fit: cover;   /* Умное масштабирование без растягивания */
+    object-position: center;
+    border-bottom: 1px solid #ececec;
+}
+
+.review-section{
+    background:#f7f8fa;
+    border-radius:12px;
+    padding:10px;
+}
+
+.btn-primary{
+    border:none;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+}
+
+.btn-primary:hover{
+    opacity:.95;
+}
+
+.star-rating{
+    color:#f7b500;
+}
+
+</style>
+</head>
+<body>
+
+    <nav class="navbar sticky-top mb-4">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">📚 Личная библиотека</a>
+           <div class="d-flex gap-2">
+
+    <a href="/highlights"
+       class="btn btn-outline-dark btn-sm">
+        📖 Выделения
+    </a>
+
+  
+
+    <button class="btn btn-primary btn-sm px-3"
+            data-bs-toggle="modal"
+            data-bs-target="#addBookModal">
+        ➕ Добавить книгу
+    </button>
+
+</div>
+        </div>
+    </nav>
+
+    <div class="container mb-5">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4" id="booksGrid"></div>
+    </div>
+
+   <div class="modal fade" id="addBookModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="addBookForm" class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Новое издание</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="title" class="form-control mb-2" placeholder="Название книги" required>
+                <input type="text" id="author" class="form-control mb-2" placeholder="Автор" required>
+                
+                <div class="p-3 bg-light rounded-3 mb-3">
+                    <label class="form-label small fw-bold">Ваш отзыв</label>
+                    <div class="d-flex gap-2 mb-2">
+                        <select id="init_rating" class="form-select form-select-sm w-50">
+                            <option value="">Оценка...</option>
+                            <option value="5">5 звезд</option>
+                            <option value="4">4 звезды</option>
+                            <option value="3">3 звезды</option>
+                            <option value="2">2 звезды</option>
+                            <option value="1">1 звезда</option>
+                        </select>
+                        <input type="text" id="init_comment" class="form-control form-control-sm" placeholder="Комментарий">
+                    </div>
+                </div>
+
+                <div class="mb-2">
+                    <label class="small fw-bold mb-1">Загрузить изображение (обложка)</label>
+                    <input type="file" id="cover" class="form-control form-control-sm" accept="image/*">
+                </div>
+                <div>
+                    <label class="small fw-bold mb-1">Загрузить PDF (текст книги)</label>
+                    <input type="file" id="pdf" class="form-control form-control-sm" accept=".pdf">
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="submit" class="btn btn-primary w-100">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+    <div class="modal fade" id="editBookModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="editBookForm" class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Редактирование книги</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="edit_book_id">
+                
+                <label class="form-label small fw-bold">Название и автор</label>
+                <input type="text" id="edit_title" class="form-control mb-2" placeholder="Название" required>
+                <input type="text" id="edit_author" class="form-control mb-2" placeholder="Автор" required>
+                
+                <label class="form-label small fw-bold">Описание (аннотация)</label>
+                <textarea id="edit_description" class="form-control mb-3" rows="3" placeholder="О чем эта книга?"></textarea>
+                
+                <div class="p-3 bg-light rounded-3">
+                    <label class="form-label small fw-bold">Ваша оценка и отзыв</label>
+                    <div class="d-flex gap-2 mb-2">
+                        <select id="edit_rating" class="form-select form-select-sm w-50">
+                            <option value="">Оценка...</option>
+                            <option value="5">5 звезд</option>
+                            <option value="4">4 звезды</option>
+                            <option value="3">3 звезды</option>
+                            <option value="2">2 звезды</option>
+                            <option value="1">1 звезда</option>
+                        </select>
+                        <input type="text" id="edit_comment" class="form-control form-control-sm" placeholder="Комментарий">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="submit" class="btn btn-success w-100">Сохранить всё</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<div class="modal fade" id="viewBookModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="view_title"></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <img id="view_cover" src="" class="img-fluid rounded-3 shadow-sm" style="max-height: 250px;">
+                </div>
+                <p class="text-muted mb-1"><strong>Автор:</strong> <span id="view_author"></span></p>
+                <div class="mb-3">
+                    <strong>Описание:</strong>
+                    <p id="view_description" class="bg-light p-2 rounded-2 mt-1" style="white-space: pre-wrap;"></p>
+                </div>
+                <div class="review-section p-3">
+                    <hr>
+                    <h6>Отзывы:</h6>
+                    <div id="view_reviews_list" style="max-height: 150px; overflow-y: auto;"></div>
+                </div>
+            </div>
+            <div class="modal-footer border-0" id="view_footer">
+                </div>
+        </div>
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', loadBooks);
+
+        async function loadBooks() {
+            const res = await fetch('/api/books');
+            const books = await res.json();
+            const grid = document.getElementById('booksGrid');
+            grid.innerHTML = '';
+
+            books.forEach(book => {
+                const coverImg = book.cover_path ? `/${book.cover_path}` : 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&q=80&w=400';
+                const reviewsHtml = book.reviews.map(r => `
+                    <div class="mb-1 border-bottom pb-1">
+                        <span class="star-rating">${'★'.repeat(r.rating)}</span>
+                        <p class="mb-0 text-muted" style="font-size: 0.75rem;">${r.comment}</p>
+                    </div>
+                `).join('') || '<small class="text-muted">Отзывов нет</small>';
+
+                const card = document.createElement('div');
+                card.className = 'col';
+               card.innerHTML = `
+    <div class="card book-card h-100">
+        <div onclick='viewBookDetails(${JSON.stringify(book).replace(/'/g, "&apos;")})' style="cursor: pointer;">
+            <img src="${coverImg}" class="card-img-top">
+            <div class="card-body">
+                <h6 class="fw-bold mb-1 text-truncate">${book.title}</h6>
+                <p class="text-muted small mb-2">${book.author}</p>
+                <div class="star-rating mb-2">${'★'.repeat(Math.round(book.avg_rating || 0))}</div>
+            </div>
+        </div>
+       <div class="card-footer bg-white border-0 d-flex gap-1 pb-3">
+    <button class="btn btn-sm btn-light border"
+            onclick='openEditModal(${JSON.stringify(book).replace(/'/g, "&apos;")})'>
+        📝
+    </button>
+
+    <button class="btn btn-sm btn-outline-danger"
+            onclick="deleteBook(${book.id})">
+        🗑️
+    </button>
+
+    <button class="btn btn-sm btn-success"
+            onclick="window.open('/api/reports/generate/${book.id}','_blank')">
+        📊
+    </button>
+
+    ${book.pdf_path
+        ? `<a href="/${book.pdf_path}"
+              target="_blank"
+              class="btn btn-sm btn-danger px-2 flex-grow-1">
+              PDF
+           </a>`
+        : ''
+    }
+</div>
+    </div>
+`;
+                grid.appendChild(card);
+            });
+        }
+
+        // Открытие окна редактирования и заполнение полей
+        function openEditModal(book) {
+    document.getElementById('edit_book_id').value = book.id;
+    document.getElementById('edit_title').value = book.title;
+    document.getElementById('edit_author').value = book.author;
+    document.getElementById('edit_description').value = book.description || '';
+    
+    // Подтягиваем первый отзыв, если он есть
+    if (book.reviews && book.reviews.length > 0) {
+        document.getElementById('edit_rating').value = book.reviews[0].rating;
+        document.getElementById('edit_comment').value = book.reviews[0].comment;
+    } else {
+        document.getElementById('edit_rating').value = "";
+        document.getElementById('edit_comment').value = "";
+    }
+    
+    new bootstrap.Modal(document.getElementById('editBookModal')).show();
+}
+
+        // Отправка формы редактирования (PUT)
+        document.getElementById('editBookForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit_book_id').value;
+    
+    // Собираем данные. 
+    const data = {
+        title: document.getElementById('edit_title').value,
+        author: document.getElementById('edit_author').value,
+        description: document.getElementById('edit_description').value,
+        rating: parseInt(document.getElementById('edit_rating').value) || null,
+        comment: document.getElementById('edit_comment').value // 
+    };
+
+    const res = await fetch(`/api/books/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    if (res.ok) {
+        bootstrap.Modal.getInstance(document.getElementById('editBookModal')).hide();
+        loadBooks(); // Это обновит данные в памяти
+    } else {
+        alert("Ошибка при сохранении");
+    }
+};
+
+        // Добавление новой книги (POST)
+       document.getElementById('addBookForm').onsubmit = async (e) => {
+    e.preventDefault();
+    
+    // Создаем объект данных для отправки
+    const fd = new FormData();
+    
+    // Берем только те поля, которые остались в форме
+    fd.append('title', document.getElementById('title').value);
+    fd.append('author', document.getElementById('author').value);
+    
+    // Так как мы убрали поле описания, отправляем пустую строку, 
+    // чтобы сервер не выдал ошибку отсутствия данных
+    fd.append('description', ""); 
+    
+    const r = document.getElementById('init_rating').value;
+    const c = document.getElementById('init_comment').value;
+    if(r) fd.append('rating', r);
+    if(c) fd.append('comment', c);
+
+    if(document.getElementById('cover').files[0]) {
+        fd.append('cover', document.getElementById('cover').files[0]);
+    }
+    if(document.getElementById('pdf').files[0]) {
+        fd.append('pdf', document.getElementById('pdf').files[0]);
+    }
+
+    try {
+        const res = await fetch('/api/books', { 
+            method: 'POST', 
+            body: fd 
+        });
+        
+        if(res.ok) {
+            // Закрываем модальное окно и перезагружаем список
+            bootstrap.Modal.getInstance(document.getElementById('addBookModal')).hide();
+            loadBooks();
+            // Очищаем форму
+            e.target.reset();
+        } else {
+            alert("Ошибка при сохранении книги");
+        }
+    } catch (error) {
+        console.error("Ошибка запроса:", error);
+    }
+};
+
+
+
+        async function deleteBook(id) {
+    if (confirm("Удалить эту книгу навсегда?")) {
+        const res = await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        if (res.ok) loadBooks();
+    }
+}
+        async function quickReview(id) {
+            const rating = prompt("Оценка (1-5):");
+            const comment = prompt("Комментарий:");
+            if (rating && comment) {
+                await fetch(`/api/books/${id}/reviews`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ rating: parseInt(rating), comment: comment })
+                });
+                loadBooks();
+            }
+        }
+
+function viewBookDetails(book) {
+    document.getElementById('view_title').innerText = book.title;
+    document.getElementById('view_author').innerText = book.author;
+    document.getElementById('view_description').innerText = book.description || 'Описание отсутствует';
+    document.getElementById('view_cover').src = book.cover_path ? `/${book.cover_path}` : 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400';
+    
+    
+    // Список отзывов
+    const reviewsDiv = document.getElementById('view_reviews_list');
+    
+    // Проверяем, есть ли отзывы и не пустые ли они
+    if (book.reviews && book.reviews.length > 0) {
+        reviewsDiv.innerHTML = book.reviews.map(r => `
+            <div class="mb-2 border-bottom pb-2">
+                <div class="star-rating">${'★'.repeat(r.rating)}</div>
+                <p class="mb-0 small text-dark">${r.comment ? r.comment : '<i class="text-muted">Без комментария</i>'}</p>
+            </div>
+        `).join('');
+    } else {
+        reviewsDiv.innerHTML = '<p class="text-muted small">Отзывов пока нет</p>';
+    }
+
+    // Футер с кнопкой PDF
+    const footer = document.getElementById('view_footer');
+    footer.innerHTML = book.pdf_path 
+        ? `<a href="/${book.pdf_path}" target="_blank" class="btn btn-danger w-100">Открыть PDF оригинал</a>` 
+        : '';
+
+    new bootstrap.Modal(document.getElementById('viewBookModal')).show();
+}
+
+
+
+
+    </script>
+</body>
+</html>
